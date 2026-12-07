@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   GRAPHITE & ACID — a dark-first precision imaging console
+   ============================================================ */
+
+@layer base {
+  :root {
+    --grid-size: 28px;
+    --page-dark: #080a0d;
+    --page-light: #eceef0;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+    position: relative;
+    min-height: 100vh;
+  }
+
+  /* Layered atmosphere: engineering grid + radial vignette. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right,  rgba(91,99,110,0.10) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(91,99,110,0.10) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 0%, transparent 75%);
+            mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 0%, transparent 75%);
+  }
+
+  .dark body::before {
+    background-image:
+      linear-gradient(to right,  rgba(140,197,20,0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(140,197,20,0.06) 1px, transparent 1px);
+  }
+
+  /* Glow wash behind the top of the page. */
+  body::after {
+    content: "";
+    position: fixed;
+    top: -30vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120vw;
+    height: 60vh;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(166,223,44,0.10), transparent 65%);
+  }
+
+  .dark body::after {
+    background: radial-gradient(ellipse at center, rgba(166,223,44,0.14), transparent 62%);
+  }
+
+  /* Everything real sits above the atmosphere. */
+  body > * { position: relative; z-index: 1; }
+
+  ::selection {
+    background: rgba(166,223,44,0.28);
+    color: inherit;
+  }
+
+  /* Custom scrollbars — thin, graphite. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(130,138,149,0.35) transparent;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(130,138,149,0.3);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-clip: content-box; background-color: rgba(166,223,44,0.5); }
+}
+
+@layer components {
+  /* Frosted graphite panel — the recurring card signature. */
+  .console-panel {
+    @apply rounded-2xl border border-zinc-200/80 bg-white/80 shadow-panel backdrop-blur-xl;
+    @apply dark:border-white/[0.07] dark:bg-zinc-900/70;
+  }
+
+  /* Section eyebrow: monospace, tracked-out, technical. */
+  .eyebrow {
+    @apply font-mono text-[10.5px] font-medium uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500;
+  }
+
+  /* Primary action: black text on acid lime. */
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-400 px-5 py-2.5;
+    @apply text-sm font-semibold text-zinc-950 transition-all duration-150;
+    @apply hover:bg-brand-300 hover:shadow-glow active:scale-[0.98];
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950;
+    @apply disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  /* Ghost / secondary action. */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white/60 px-4 py-2.5;
+    @apply text-sm font-medium text-zinc-600 transition-colors;
+    @apply hover:border-zinc-300 hover:text-zinc-900;
+    @apply dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:border-white/20 dark:hover:text-zinc-100;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400;
+    @apply disabled:pointer-events-none disabled:opacity-40;
+  }
+}
+
+@layer utilities {
+  /* Fine grain overlay — attach to a full-bleed fixed element. */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  /* Range slider — precision-tool styling. */
+  .range-acid {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(130,138,149,0.3);
+    outline: none;
+  }
+  .range-acid::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #a6df2c;
+    border: 3px solid #080a0d;
+    box-shadow: 0 0 0 1px rgba(166,223,44,0.6), 0 0 14px rgba(166,223,44,0.55);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .range-acid::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  .range-acid::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #a6df2c;
+    border: 3px solid #080a0d;
+    box-shadow: 0 0 0 1px rgba(166,223,44,0.6);
+    cursor: pointer;
+  }
+  .range-acid:disabled { opacity: 0.4; }
+
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+
+  /* Checkerboard for transparent-image previews. */
+  .checker {
+    background-image:
+      linear-gradient(45deg, rgba(130,138,149,0.15) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(130,138,149,0.15) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(130,138,149,0.15) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(130,138,149,0.15) 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+  }
+
+  .delay-1 { animation-delay: 0.06s; }
+  .delay-2 { animation-delay: 0.12s; }
+  .delay-3 { animation-delay: 0.18s; }
+  .delay-4 { animation-delay: 0.24s; }
+  .delay-5 { animation-delay: 0.30s; }
+}
